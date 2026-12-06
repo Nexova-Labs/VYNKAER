@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../src/components/Text';
 import { router } from 'expo-router';
 
 import { Button, Card, EmptyState, ScreenContainer } from '../../src/components';
@@ -17,6 +18,7 @@ export default function WorkoutCompleteScreen() {
   const [notes, setNotes] = useState('');
   const [saved, setSaved] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   if (saved != null) {
     return (
@@ -26,7 +28,7 @@ export default function WorkoutCompleteScreen() {
         <Text style={styles.savedBody}>
           {saved} sets recorded. Progression and modality have been recalculated for your next workout.
         </Text>
-        <Button label="Return Home" onPress={() => router.replace('/(tabs)/home')} fullWidth style={{ marginTop: spacing.xxl }} />
+        <Button label="Return to Today" onPress={() => router.replace('/(tabs)/today')} fullWidth style={{ marginTop: spacing.xxl }} />
       </ScreenContainer>
     );
   }
@@ -35,7 +37,7 @@ export default function WorkoutCompleteScreen() {
     return (
       <ScreenContainer scroll={false} contentStyle={styles.centerFill}>
         <EmptyState title="No session to finish" body="There is no active workout right now." />
-        <Button label="Back to Home" onPress={() => router.replace('/(tabs)/home')} style={{ marginTop: spacing.lg }} />
+        <Button label="Back to Today" onPress={() => router.replace('/(tabs)/today')} style={{ marginTop: spacing.lg }} />
       </ScreenContainer>
     );
   }
@@ -44,17 +46,25 @@ export default function WorkoutCompleteScreen() {
 
   const handleSave = async () => {
     setSaving(true);
-    await finishWorkout({
-      sessionRPE,
-      limitationBefore: clampInt(limitationBefore),
-      limitationAfter: clampInt(limitationAfter),
-      cardioMinutes: clampInt(cardioMinutes, 0, 120),
-      strongestMovement: strongest.trim() || undefined,
-      weakestMovement: weakest.trim() || undefined,
-      notes: notes.trim() || undefined,
-    });
-    setSaving(false);
-    setSaved(setsLogged);
+    setSaveError(false);
+    try {
+      await finishWorkout({
+        sessionRPE,
+        limitationBefore: clampInt(limitationBefore),
+        limitationAfter: clampInt(limitationAfter),
+        cardioMinutes: clampInt(cardioMinutes, 0, 120),
+        strongestMovement: strongest.trim() || undefined,
+        weakestMovement: weakest.trim() || undefined,
+        notes: notes.trim() || undefined,
+      });
+      setSaved(setsLogged);
+    } catch {
+      // finishWorkout appends to history first and throws before touching any state, so the session
+      // is still in progress and nothing was lost. Let the athlete try again.
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -148,6 +158,11 @@ export default function WorkoutCompleteScreen() {
         />
       </Card>
 
+      {saveError ? (
+        <Text style={styles.saveError} accessibilityRole="alert">
+          Could not save this session. Nothing was lost and it is still in progress. Try again.
+        </Text>
+      ) : null}
       <Button label="FINISH & SAVE" onPress={handleSave} loading={saving} fullWidth style={{ marginTop: spacing.md }} />
     </ScreenContainer>
   );
@@ -233,7 +248,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   rpeDotLabelActive: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   savedEyebrow: {
     ...typography.eyebrow,
@@ -242,6 +257,11 @@ const styles = StyleSheet.create({
   savedTitle: {
     ...typography.title,
     textAlign: 'center',
+  },
+  saveError: {
+    ...typography.bodyMuted,
+    color: colors.danger,
+    marginTop: spacing.md,
   },
   savedBody: {
     ...typography.bodyMuted,

@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> **OSMIUM migration in progress (branch `feature/osmium-foundation-2026-11-03`).** Read [docs/osmium/PROJECT_STATUS.md](docs/osmium/PROJECT_STATUS.md) first. Standing rules for this migration: do not modify `src/engine/` (additive types only, tests first); keep the `vynkaer.*` AsyncStorage keys; never add an AI key to the bundle; every consequential coach change needs explicit approval; no fabricated recovery or performance data. `src/theme/osmium.ts` holds the approved OSMIUM tokens; its colours are live (`tokens.ts` exports `colors = osmiumColors`). Fonts are live too (Inter UI, Instrument Serif display, IBM Plex Mono data); spacing, radius and motion are still VYNKÆR values. Always import `Text`/`TextInput` from `src/components/Text` (ESLint enforces it) so `fontWeight` maps to the right static Inter file. Never put `colors.white` text on `colors.accent` (fails AA); use `colors.onAccent`.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Commands
@@ -11,7 +13,7 @@ npm run android        # Android emulator
 npm run web             # Web (used for fast iteration/browser verification)
 npm run typecheck       # tsc --noEmit
 npm run lint             # expo lint (flat ESLint config, eslint-config-expo)
-npm run test             # jest (engine unit tests)
+npm run test             # jest (engine, storage, progression and coach approval tests)
 npx jest src/engine      # run only the training-engine test suite
 npx jest -t "8/8/8"      # run a single test by name pattern
 ```
@@ -45,18 +47,25 @@ src/state        AppStateContext is the one React context the whole app reads/wr
 src/components   Generic, theme-driven UI primitives (Card, CardHeader, Button, Pill, StatusTag,
                  StatTile, ScreenContainer...). See DESIGN.md for the surface/color rules governing
                  how these compose (e.g. what's allowed to sit inside a Card).
-src/features     Screen-specific but multi-file UI (currently just workout/: SetRow, ExerciseCard,
-                 RestTimer, SessionProgress, used by app/(tabs)/train.tsx).
+src/features     Screen-specific but multi-file UI: workout/ (SetRow, ExerciseCard, RestTimer,
+                 SessionProgress; used by app/(tabs)/training.tsx) and coach/ (shared in-memory
+                 conversation, thread with APPLY/Dismiss proposals, composer with four quick phrases,
+                 CoachCard embedded in Today; the same conversation backs the app/coach modal).
+                 Proposals are resolved only through resolveProposal() in coach/conversation.ts.
 src/theme        Design tokens (colors, spacing, radius, typography). Screens should not hardcode
-                 colors/spacing — pull from here so the dark/copper language stays consistent.
-app/             Expo Router file-based routes. app/(tabs)/ is the five-tab shell (home, train,
-                 progress, coach, profile). app/workout/complete.tsx is the post-session feedback
+                 colors/spacing — pull from here so the dark OSMIUM black/graphite/blue language stays consistent.
+app/             Expo Router file-based routes. app/(tabs)/ is the four-destination shell (today,
+                 training, progress, recovery). Coach (app/coach, a modal) and Settings (app/settings)
+                 are one tap from every tab header (src/components/TabHeader; screens opt in with
+                 <ScreenContainer tabTitle=...>). app/workout/complete.tsx is the post-session feedback
                  form. app/exercise/[id].tsx is the per-exercise history drill-down from Progress.
+                 Typed routes regenerate when the dev server runs: after adding or renaming a route,
+                 start `npm run web` once before `npm run typecheck`.
 ```
 
 ### The core loop (how a screen actually changes what happens next)
 
-`AppStateContext` holds `currentPlan: GeneratedWorkout | null` (a draft, recomputed by `generateWorkout` whenever training state changes) and `activeWorkout: WorkoutSession | null` (frozen the moment "Start Workout" is pressed, then mutated in place as sets are logged). Coach adaptations and manual Train-screen actions (skip/substitute) both go through `applyStructuralAdaptation` (`src/state/adaptation.ts`) against whichever of the two currently exists — this is why the Coach can never silently change a workout: every adaptation is staged as a `WorkoutAdaptation` proposal in the UI and only applied when the athlete taps **APPLY CHANGE**.
+`AppStateContext` holds `currentPlan: GeneratedWorkout | null` (a draft, recomputed by `generateWorkout` at specific call sites: boot, regenerate, finish, profile update and reset. It is **not** recomputed after a coach `FLAG_LIMITATION`, a known defect, D5 in the audit) and `activeWorkout: WorkoutSession | null` (frozen the moment "Start Workout" is pressed, then mutated in place as sets are logged). Coach adaptations and manual Train-screen actions (skip/substitute) both go through `applyStructuralAdaptation` (`src/state/adaptation.ts`) against whichever of the two currently exists — this is why the Coach can never silently change a workout: every adaptation is staged as a `WorkoutAdaptation` proposal in the UI and only applied when the athlete taps **APPLY CHANGE**.
 
 `finishWorkout` is the one place progression is recalculated: it runs `decideProgression` per logged exercise, rotates modality via `getNextModality`, appends the session to history, and regenerates `currentPlan` for the next visit to Home — this is the "history → generate → train → log → progress → next workout" loop the whole product is built around.
 
@@ -64,5 +73,7 @@ app/             Expo Router file-based routes. app/(tabs)/ is the five-tab shel
 
 - `WorkoutExercise.targetRepMin/Max` is overloaded for conditioning entries — a `CONDITIONING`-pattern exercise stores **minutes**, not reps. Always format through `formatExerciseTarget`/`formatExerciseLoad` (`src/utils/format.ts`), never `formatRepRange`/`formatWeight` directly, when the exercise's `movementPattern` might be `CONDITIONING`.
 - Screens must not render before `AppStateProvider` has finished its initial AsyncStorage load — it renders its own loading view internally and only mounts `children` (and therefore the router) once `profile`/`trainingState`/`settings` are all loaded, so `useAppState()` is safe to call unconditionally in any screen under `app/`.
+- Storage reads go through `loadOrSeed` / `readStored` (`src/services/storage/storage.ts`): seed only when a key is genuinely missing; unreadable or invalid values are copied to `vynkaer.quarantine.*` first; a storage failure throws `StorageReadError` and writes nothing. Never reintroduce "null on error means first launch".
+- `ExerciseProgressionState.lastLoad` is the load PERFORMED (see `src/state/progression.ts`), never the next recommendation: the generator re-runs the progression rule on it.
 - Persisted keys live in `StorageKeys` (`src/services/storage/storage.ts`) — add new persisted state there rather than inlining string keys.
 - `Card`'s background is `colors.panel2`. Anything nested inside a `Card` must use `colors.backgroundElevated` (recessed — badges, wells, tracks) or `colors.controlBg` (raised — buttons, chips, the active `SetRow`), never `colors.panel2` itself, or it visually disappears into the card. See DESIGN.md's "Recessed/Raised Rule."

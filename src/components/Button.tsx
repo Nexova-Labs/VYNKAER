@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, ViewStyle } from 'react-native';
+import { Text } from './Text';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -70,7 +71,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.white : colors.textPrimary} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onAccent : colors.textPrimary} />
       ) : (
         <Text
           style={[
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   labelOnAccent: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   labelOnPanel: {
     color: colors.textPrimary,

@@ -1,20 +1,16 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/Text';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
   FadeInDown,
   FadeInUp,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
 } from 'react-native-reanimated';
 
 import { Button, Card, CardHeader, Crest, EmptyState, Pill, ScreenContainer, SectionHeader, StatTile } from '../../src/components';
 import { EXERCISE_LIBRARY } from '../../src/data/exercises';
+import { CoachCard } from '../../src/features/coach';
 import { useAppState } from '../../src/state';
 import { colors, fontFamily, radius, spacing, typography } from '../../src/theme';
 import {
@@ -25,7 +21,7 @@ import {
   movementPatternLabel,
 } from '../../src/utils/format';
 
-export default function HomeScreen() {
+export default function TodayScreen() {
   const { profile, trainingState, history, activeWorkout, currentPlan, startWorkout, regeneratePlan } = useAppState();
 
   const lastSession = history[history.length - 1];
@@ -33,26 +29,22 @@ export default function HomeScreen() {
 
   const handleStart = () => {
     if (!activeWorkout) startWorkout();
-    router.push('/(tabs)/train');
+    router.push('/(tabs)/training');
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer tabTitle="Today">
       <View style={styles.topbar}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>VYNKÆR Training / {profile.displayName}</Text>
+          <Text style={styles.eyebrow}>OSMIUM / {profile.displayName}</Text>
           <Text style={styles.title}>Train what comes next.</Text>
           <Text style={styles.subtitle}>Built from your previous work, not random generation.</Text>
-        </View>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarLabel}>{initials(profile.displayName)}</Text>
         </View>
       </View>
 
       {activeWorkout ? (
         <Animated.View entering={FadeInUp.duration(420).easing(Easing.out(Easing.cubic))}>
           <Card elevated style={styles.hero}>
-            <HeroGlow />
             <View style={styles.heroCrest}>
               <Crest size={40} tone="copper" />
             </View>
@@ -66,7 +58,6 @@ export default function HomeScreen() {
       ) : currentPlan ? (
         <Animated.View entering={FadeInUp.duration(420).easing(Easing.out(Easing.cubic))}>
           <Card elevated style={styles.hero}>
-            <HeroGlow />
             <View style={styles.heroCrest}>
               <Crest size={40} tone="copper" />
             </View>
@@ -89,6 +80,21 @@ export default function HomeScreen() {
         <EmptyState title="Preparing your session" body="Loading your training context." />
       )}
 
+      <CoachCard />
+
+      {currentPlan && currentPlan.generationExplanation.length > 0 ? (
+        <Card style={styles.whyCard}>
+          <CardHeader label="Why this session" />
+          <View style={styles.notice}>
+            {currentPlan.generationExplanation.map((line, i) => (
+              <Text key={i} style={styles.noticeLine}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        </Card>
+      ) : null}
+
       <Card style={styles.stateCard}>
         <CardHeader label="Athlete State" meta={`Workout ${trainingState.currentWorkoutNumber}`} />
         <View style={styles.statGrid}>
@@ -97,15 +103,6 @@ export default function HomeScreen() {
           <StatTile value={`${lastLimitation}/10`} label="Last limitation" />
           <StatTile value={`${trainingState.lastCardioMinutes}m`} label="Last cardio" />
         </View>
-        {currentPlan && currentPlan.generationExplanation.length > 0 ? (
-          <View style={styles.notice}>
-            {currentPlan.generationExplanation.map((line, i) => (
-              <Text key={i} style={styles.noticeLine}>
-                {line}
-              </Text>
-            ))}
-          </View>
-        ) : null}
       </Card>
 
       <SectionHeader title="Generated session" caption="Based on previous performance + rotation rules" />
@@ -140,38 +137,6 @@ export default function HomeScreen() {
   );
 }
 
-// The system's one signature flourish (DESIGN.md Overview): a single soft
-// copper glow, always this one corner, never repeated elsewhere on screen.
-// Breathes slowly rather than sitting static — "ambient warmth," per DESIGN.md.
-function HeroGlow() {
-  const breath = useSharedValue(0.75);
-
-  useEffect(() => {
-    breath.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0.75, { duration: 2600, easing: Easing.inOut(Easing.sin) })
-      ),
-      -1,
-      false
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `breath` is a stable Reanimated shared-value ref.
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => ({ opacity: breath.value }));
-
-  return (
-    <Animated.View style={[styles.heroGlow, animatedStyle]} pointerEvents="none">
-      <LinearGradient
-        colors={['rgba(183,90,55,0.32)', 'rgba(183,90,55,0)']}
-        start={{ x: 0.9, y: 0.05 }}
-        end={{ x: 0.35, y: 0.75 }}
-        style={StyleSheet.absoluteFill}
-      />
-    </Animated.View>
-  );
-}
-
 function MetaChip({ label }: { label: string }) {
   return (
     <View style={styles.metaChip}>
@@ -180,16 +145,10 @@ function MetaChip({ label }: { label: string }) {
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 const styles = StyleSheet.create({
+  whyCard: {
+    marginTop: spacing.lg,
+  },
   topbar: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -208,31 +167,8 @@ const styles = StyleSheet.create({
     ...typography.bodyMuted,
     marginTop: 4,
   },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.panel2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarLabel: {
-    fontWeight: '800',
-    color: colors.textPrimary,
-  },
   hero: {
     marginBottom: spacing.lg,
-    overflow: 'hidden',
-  },
-  heroGlow: {
-    position: 'absolute',
-    top: -60,
-    right: -60,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
     overflow: 'hidden',
   },
   heroCrest: {

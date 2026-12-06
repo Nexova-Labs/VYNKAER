@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { ColorValue } from 'react-native';
 
-import { colors } from '../../src/theme';
+import { colors, fontFamily } from '../../src/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -19,7 +19,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accentSoft,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: {
           backgroundColor: colors.backgroundElevated,
@@ -30,31 +30,27 @@ export default function TabsLayout() {
           paddingBottom: 24,
         },
         tabBarLabelStyle: {
+          fontFamily: fontFamily.uiBold,
           fontSize: 11,
-          fontWeight: '700',
           letterSpacing: 0.4,
         },
       }}
     >
       <Tabs.Screen
-        name="home"
-        options={{ title: 'HOME', tabBarIcon: TabIcon('home-outline', 'home') }}
+        name="today"
+        options={{ title: 'TODAY', tabBarIcon: TabIcon('sunny-outline', 'sunny') }}
       />
       <Tabs.Screen
-        name="train"
-        options={{ title: 'TRAIN', tabBarIcon: TabIcon('barbell-outline', 'barbell') }}
+        name="training"
+        options={{ title: 'TRAINING', tabBarIcon: TabIcon('barbell-outline', 'barbell') }}
       />
       <Tabs.Screen
         name="progress"
         options={{ title: 'PROGRESS', tabBarIcon: TabIcon('trending-up-outline', 'trending-up') }}
       />
       <Tabs.Screen
-        name="coach"
-        options={{ title: 'COACH', tabBarIcon: TabIcon('chatbubble-ellipses-outline', 'chatbubble-ellipses') }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ title: 'PROFILE', tabBarIcon: TabIcon('person-outline', 'person') }}
+        name="recovery"
+        options={{ title: 'RECOVERY', tabBarIcon: TabIcon('moon-outline', 'moon') }}
       />
     </Tabs>
   );

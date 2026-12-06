@@ -1,4 +1,6 @@
-# VYNKÆR Training
+# VYNKÆR Training → OSMIUM
+
+> **Status (4 Nov 2026): migration in progress.** The product is being renamed and rebranded to **OSMIUM — Private Human Performance Intelligence** (Nexova Labs). This repo is the existing VYNKÆR app being evolved, not rebuilt. The app identifiers (`app.json`), launcher icon, splash and favicon are already OSMIUM; the in-app **colours and fonts are now OSMIUM** (black/graphite/titanium with instrument blue; Inter, Instrument Serif, IBM Plex Mono), while screens, spacing/radii, navigation and "VYNKÆR" copy are **still VYNKÆR** until the rest of the Phase 1 visual migration. Start at [docs/osmium/PROJECT_STATUS.md](docs/osmium/PROJECT_STATUS.md) and [docs/osmium/README.md](docs/osmium/README.md). Work lives on `feature/osmium-foundation-2026-11-03`; `main` is untouched.
 
 *by Nexova Labs*
 
@@ -27,27 +29,27 @@ npm run android
 npm run web
 ```
 
-No environment variables, accounts, or API keys are needed. All data lives in `AsyncStorage` on-device.
+No environment variables, accounts, or API keys are needed. `npx expo-doctor` passes all 21 checks. All data lives in `AsyncStorage` on-device.
 
 ### Checks
 
 ```bash
 npm run typecheck
 npm run lint
-npm run test         # 42 unit tests covering the training engine
+npm run test         # 71 unit tests: training engine, storage repositories, progression update, coach approval logic
 ```
 
 ### Resetting the seeded demo data
 
-Open **Profile → Data → Reset demo data**. This restores Athlete 001, the 13-session seed history, and the seeded training state, and clears any in-progress workout.
+Open **Settings** (gear icon in any tab header) → **Data → Reset demo data**. This restores Athlete 001, the 13-session seed history, and the seeded training state, and clears any in-progress workout.
 
 ## The demo flow
 
-1. Launch → onboarding (skippable) → Home.
-2. Home shows Workout 14, already generated from the seeded history, with a plain-English explanation of why (modality rotation, which lifts are progressing, why cardio moved from 18 to 20 minutes, the current push-up milestone).
-3. **Start Workout** → Train: log sets, adjust weight/reps, use the rest timer, skip or substitute an exercise.
+1. Launch → onboarding (skippable) → Today.
+2. Today shows Workout 14, already generated from the seeded history, with a plain-English explanation of why (modality rotation, which lifts are progressing, why cardio moved from 18 to 20 minutes, the current push-up milestone).
+3. **Start Workout** → Training: log sets, adjust weight/reps, use the rest timer, skip or substitute an exercise.
 4. **Finish & Save** → rate session effort, knee/limitation before and after, cardio minutes → **Session Logged**.
-5. Back on Home, the workout number has advanced, modality has rotated, and load recommendations reflect what was just logged.
+5. Back on Today, the workout number has advanced, modality has rotated, and load recommendations reflect what was just logged.
 6. Progress reflects the new session immediately (strength trend chart, volume, adherence).
 7. Coach can propose a change (e.g. "I only have 40 minutes") — nothing is modified until **APPLY CHANGE** is tapped.
 8. Close and reopen the app — an in-progress workout, or the freshly generated next one, is exactly where you left it.

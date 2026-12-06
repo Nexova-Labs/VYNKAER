@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
@@ -11,7 +12,7 @@ import { colors, fontFamily, spacing, typography } from '../../src/theme';
 const SLIDES = [
   {
     key: 'brand',
-    eyebrow: 'VYNKÆR',
+    eyebrow: 'OSMIUM',
     title: 'Discipline becomes data.',
     body: 'FORGED, NOT BORN.',
     doctrine: true,
@@ -42,7 +43,7 @@ export default function OnboardingScreen() {
 
   const finish = async () => {
     await completeOnboarding();
-    router.replace('/(tabs)/home');
+    router.replace('/(tabs)/today');
   };
 
   const next = () => {
@@ -85,7 +86,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         <Button
-          label={index === SLIDES.length - 1 ? 'ENTER VYNKÆR' : 'Continue'}
+          label={index === SLIDES.length - 1 ? 'ENTER OSMIUM' : 'Continue'}
           onPress={next}
           fullWidth
         />

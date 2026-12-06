@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/Text';
 import { useRouter } from 'expo-router';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
@@ -150,7 +151,7 @@ export default function ProgressScreen() {
   const recent = useMemo(() => [...ordered].reverse().slice(0, 5), [ordered]);
 
   return (
-    <ScreenContainer>
+    <ScreenContainer tabTitle="Progress">
       <View style={styles.header}>
         <Text style={styles.eyebrow}>Progress</Text>
         <Text style={styles.title}>Performance, not noise.</Text>
