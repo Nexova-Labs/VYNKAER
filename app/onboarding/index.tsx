@@ -12,7 +12,7 @@ import { colors, fontFamily, spacing, typography } from '../../src/theme';
 const SLIDES = [
   {
     key: 'brand',
-    eyebrow: 'VYNKÆR',
+    eyebrow: 'OSMIUM',
     title: 'Discipline becomes data.',
     body: 'FORGED, NOT BORN.',
     doctrine: true,
@@ -86,7 +86,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         <Button
-          label={index === SLIDES.length - 1 ? 'ENTER VYNKÆR' : 'Continue'}
+          label={index === SLIDES.length - 1 ? 'ENTER OSMIUM' : 'Continue'}
           onPress={next}
           fullWidth
         />

@@ -1,8 +1,8 @@
-// Design tokens. Colors are the approved OSMIUM palette (src/theme/osmium.ts,
-// docs/osmium/DESIGN_SYSTEM_V2.md): obsidian/graphite/gunmetal surfaces, silver and
-// titanium text, instrument blue as the restrained interaction signal. Type, spacing,
-// radius and motion below are still the VYNKÆR values until Phase 1 step 2. Fonts: OSMIUM roles below.
-import { osmiumColors } from './osmium';
+// Design tokens. Colors, spacing, radius and motion are the approved OSMIUM values
+// (src/theme/osmium.ts, docs/osmium/DESIGN_SYSTEM_V2.md): obsidian/graphite/gunmetal
+// surfaces, silver and titanium text, instrument blue as the restrained interaction signal.
+// Fonts: OSMIUM roles below.
+import { osmiumColors, osmiumMotion, osmiumRadius, osmiumSpacing } from './osmium';
 
 export const colors = osmiumColors;
 
@@ -31,21 +31,22 @@ export const fontFamily = {
 } as const;
 
 export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 28,
-  xxxl: 40,
+  xs: osmiumSpacing.xs,
+  sm: osmiumSpacing.sm,
+  md: osmiumSpacing.md,
+  lg: osmiumSpacing.lg,
+  xl: osmiumSpacing.xl,
+  xxl: osmiumSpacing.xxl,
+  xxxl: osmiumSpacing.xxxl,
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 22,
-  pill: 999,
+  sm: osmiumRadius.sm,
+  md: osmiumRadius.md,
+  lg: osmiumRadius.lg,
+  // OSMIUM has no step above lg; legacy xl call sites (cards, tiles) take lg.
+  xl: osmiumRadius.lg,
+  pill: osmiumRadius.pill,
 } as const;
 
 export const typography = {
@@ -130,8 +131,4 @@ export const touchTarget = {
   minHeight: 48,
 } as const;
 
-export const motion = {
-  fast: 140,
-  base: 220,
-  slow: 340,
-} as const;
+export const motion = osmiumMotion;

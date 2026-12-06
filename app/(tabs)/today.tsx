@@ -36,7 +36,7 @@ export default function TodayScreen() {
     <ScreenContainer tabTitle="Today">
       <View style={styles.topbar}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>VYNKÆR Training / {profile.displayName}</Text>
+          <Text style={styles.eyebrow}>OSMIUM / {profile.displayName}</Text>
           <Text style={styles.title}>Train what comes next.</Text>
           <Text style={styles.subtitle}>Built from your previous work, not random generation.</Text>
         </View>

@@ -1,42 +1,43 @@
 import React from 'react';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-
-import { colors } from '../theme';
+import Svg, { Circle, Defs, LinearGradient, Mask, Stop } from 'react-native-svg';
 
 interface CrestProps {
   size?: number;
+  /** Kept for existing call sites; the OSMIUM eclipse is always drawn in silver on obsidian. */
   tone?: 'copper' | 'ash' | 'bloodOath';
   style?: object;
 }
 
-// The VYNKÆR mark: a single tapered blade over a fractured cross-guard —
-// "weapon-like vertical geometry" per the brand bible's Logo Hierarchy.
-// Built from two solid fills (not thin strokes) so it stays a legible
-// silhouette from a distance, per the bible's own print test.
-export function Crest({ size = 48, tone = 'copper', style }: CrestProps) {
-  const strokeColor = tone === 'copper' ? colors.accentSoft : tone === 'bloodOath' ? colors.bloodOath : colors.textPrimary;
-
+// The OSMIUM eclipse symbol (DRAFT, pending design sign-off): a black disc with a silver
+// rim and a crescent of light at the upper right. Vector port of
+// assets/brand/osmium/source/eclipse-master.svg. Lives under the legacy name `Crest`
+// so existing imports keep working; rename once the final mark lands.
+export function Crest({ size = 48, style }: CrestProps) {
   return (
-    <Svg width={size} height={size * 1.5} viewBox="0 0 60 90" fill="none" style={style}>
+    <Svg width={size} height={size} viewBox="0 0 1024 1024" style={style}>
       <Defs>
-        <LinearGradient id="crestFade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={strokeColor} stopOpacity="1" />
-          <Stop offset="0.55" stopColor={strokeColor} stopOpacity="1" />
-          <Stop offset="1" stopColor={strokeColor} stopOpacity="0.4" />
+        <LinearGradient id="osmiumRim" x1="800" y1="214" x2="224" y2="810" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="0.22" stopColor="#E2E5E8" />
+          <Stop offset="0.45" stopColor="#8C939A" />
+          <Stop offset="0.62" stopColor="#3A4046" />
+          <Stop offset="0.82" stopColor="#6A7177" />
+          <Stop offset="1" stopColor="#9AA1A8" />
         </LinearGradient>
+        <Mask id="osmiumCrescent" x="0" y="0" width="1024" height="1024" maskUnits="userSpaceOnUse">
+          <Circle cx="512" cy="512" r="303" fill="#FFFFFF" />
+          <Circle cx="505" cy="519" r="303" fill="#000000" />
+        </Mask>
       </Defs>
 
-      {/* Tapered blade: point at top, widening slightly through the guard line */}
-      <Path
-        d="M30 2 L34.5 44 L30 78 L25.5 44 Z"
-        fill="url(#crestFade)"
-      />
+      {/* Black disc */}
+      <Circle cx="512" cy="512" r="300" fill="#000000" />
 
-      {/* Fractured cross-guard */}
-      <Path d="M8 30 L52 30 L44 34 L16 34 Z" fill={strokeColor} fillOpacity={0.85} />
+      {/* Tapering crescent of light, thickest toward the upper right */}
+      <Circle cx="512" cy="512" r="303" fill="#F1F3F5" fillOpacity={0.95} mask="url(#osmiumCrescent)" />
 
-      {/* Base sigil — small diamond anchor */}
-      <Path d="M30 78 L34 84 L30 90 L26 84 Z" fill={strokeColor} fillOpacity={0.85} />
+      {/* Crisp silver rim */}
+      <Circle cx="512" cy="512" r="300" fill="none" stroke="url(#osmiumRim)" strokeWidth={4} />
     </Svg>
   );
 }

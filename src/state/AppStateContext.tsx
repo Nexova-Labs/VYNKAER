@@ -490,7 +490,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return (
       <View style={styles.loadingRoot}>
         <ActivityIndicator color={colors.accentSoft} />
-        <Text style={styles.loadingLabel}>VYNKÆR</Text>
+        <Text style={styles.loadingLabel}>OSMIUM</Text>
       </View>
     );
   }
